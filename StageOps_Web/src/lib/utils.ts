@@ -97,7 +97,7 @@ export function formatRelativeTime(date: Date): string {
   if (diffHours < 24) return `Il y a ${diffHours}h`
   if (diffDays < 7) return `Il y a ${diffDays}j`
 
-  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 export function formatDateTime(date: Date): string {

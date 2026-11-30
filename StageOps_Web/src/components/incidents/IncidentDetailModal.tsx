@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/design-system/Button'
-import { getSeverityColor, getSeverityLabel, formatRelativeTime } from '@/lib/utils'
+import { getSeverityColor, getSeverityLabel, formatDateTime } from '@/lib/utils'
 import type { Equipment, Incident } from '@/lib/types'
 import type { IncidentStatus } from '@/lib/types'
 import { STATUS_COLORS } from '@/lib/design-tokens'
@@ -115,17 +115,17 @@ export function IncidentDetailModal({
               </div>
               <div className="p-4 bg-theme-elevated rounded-xl">
                 <p className="text-sm text-content-muted mb-1">Date du signalement</p>
-                <p className="text-sm text-content-primary">
-                  {formatRelativeTime(incident.timestamp)}
-                </p>
+                <time dateTime={incident.timestamp.toISOString()} className="text-sm text-content-primary">
+                  {formatDateTime(incident.timestamp)}
+                </time>
               </div>
               {incident.resolvedAt && (
                 <>
                   <div className="p-4 bg-theme-elevated rounded-xl">
                     <p className="text-sm text-content-muted mb-1">Résolu le</p>
-                    <p className="text-sm text-content-primary">
-                      {formatRelativeTime(incident.resolvedAt)}
-                    </p>
+                    <time dateTime={incident.resolvedAt.toISOString()} className="text-sm text-content-primary">
+                      {formatDateTime(incident.resolvedAt)}
+                    </time>
                   </div>
                   <div className="p-4 bg-theme-elevated rounded-xl">
                     <p className="text-sm text-content-muted mb-1">Durée de résolution</p>
@@ -149,19 +149,19 @@ export function IncidentDetailModal({
               </p>
               <Link
                 to={`/equipment?equipment=${encodeURIComponent(equipment.id)}`}
-                className="flex items-center gap-4 rounded-xl border border-theme-border bg-theme-elevated p-4 hover:border-theme-border-hover"
+                className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-xl border border-theme-border bg-theme-elevated p-4 hover:border-theme-border-hover sm:grid-cols-[auto_minmax(0,1fr)_auto]"
               >
                 <div className="p-2.5 bg-theme-border rounded-lg">
                   <Wrench size={18} className="text-content-muted" />
                 </div>
-                <div className="flex-1">
-                  <p className="text-sm text-content-primary">{equipment.name}</p>
+                <div className="min-w-0">
+                  <p className="break-words text-sm text-content-primary">{equipment.name}</p>
                   <p className="text-xs text-content-subtle mt-0.5">
                     {equipment.location}
                     {equipment.zone ? ` · ${equipment.zone}` : ''}
                   </p>
                 </div>
-                <span className="text-xs font-semibold text-[var(--brand-violet-hover)]">
+                <span className="col-start-2 text-xs font-semibold text-[var(--brand-violet-hover)] sm:col-start-3">
                   Voir la fiche
                 </span>
               </Link>
@@ -193,7 +193,7 @@ export function IncidentDetailModal({
               <TimelineItem
                 color={sevColor}
                 label={`Incident signalé par ${incident.reportedBy}`}
-                time={formatRelativeTime(incident.timestamp)}
+                time={formatDateTime(incident.timestamp)}
               />
               {incident.status === 'in-progress' && (
                 <TimelineItem
@@ -206,7 +206,7 @@ export function IncidentDetailModal({
                 <TimelineItem
                   color={STATUS_COLORS.success}
                   label="Incident résolu"
-                  time={formatRelativeTime(incident.resolvedAt)}
+                  time={formatDateTime(incident.resolvedAt)}
                 />
               )}
             </div>
