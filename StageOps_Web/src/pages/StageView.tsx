@@ -3,11 +3,13 @@ import { useSceneEditor } from '@/hooks/useSceneEditor'
 import { EditorCanvas } from '@/components/scene-editor/EditorCanvas'
 import { usePageTitle } from '@/hooks/usePageTitle'
 import { Button } from '@/components/design-system/Button'
+import { useEquipmentAlerts } from '@/hooks/useEquipmentAlerts'
 
 export function StageView() {
   usePageTitle('Plateau 3D')
   const navigate = useNavigate()
   const { scene, persistenceIssue } = useSceneEditor()
+  const { alerts } = useEquipmentAlerts()
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-theme-void" style={{ minHeight: 0 }}>
@@ -33,6 +35,11 @@ export function StageView() {
         <div className="hidden items-center gap-4 text-xs text-content-muted sm:flex">
           <span>{scene.objects.length} objets</span>
           <span>{scene.lights.length} sources</span>
+          {alerts.length > 0 && (
+            <span role="status" className="font-semibold text-[var(--status-danger,#dc2626)]">
+              {alerts.length} alerte{alerts.length > 1 ? 's' : ''} matériel dans la conduite
+            </span>
+          )}
           <span>Glisser pour orbiter</span>
         </div>
         <Button size="sm" onClick={() => navigate('/editor')}>

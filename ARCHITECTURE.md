@@ -98,6 +98,21 @@ Le régisseur saisit sa conduite comme sur papier : un **cue** = minute de la pi
 - En mode **Conduite**, toute modification d’un réglage animable est enregistrée dans le cue à l’instant courant (créé et numéroté automatiquement s’il n’existe pas) et met la lecture en pause ; les autres réglages (nom, matériau, dimensions) modifient le Décor.
 - La position de lecture est publiée sur un canal séparé du store : pendant la lecture, seuls le canvas, la ligne de temps et le panneau Propriétés se mettent à jour à chaque image.
 
+## Lien scène / inventaire (#33)
+
+Un objet (hors personnes, chaises et tables) ou une lumière de la scène peut représenter un équipement de l’inventaire. La scène ne stocke que `equipmentId` ; le statut est toujours lu dans l’inventaire courant, jamais copié dans la scène.
+
+- `domain/equipment-link.ts` : règles pures. `equipmentIssue` (à vérifier, hors service, en réparation, ou `missing` si le lien pointe vers un équipement supprimé) et `conduiteAlerts`, qui évalue la scène à la minute de chaque cue (`evaluateScene`) ;
+- un cue **utilise** un élément lié s’il est visible à cette minute (et allumé pour une lumière) ; un cue qui éteint ou masque l’élément ne déclenche pas d’alerte, un élément resté allumé est signalé à chaque cue suivant ;
+- l’action `equipment/linked` lie ou délie (`null`) : un patch ignore les valeurs `undefined`, il ne peut pas effacer un champ. Chaque changement est une étape annulable et ne touche jamais la conduite ;
+- un objet dupliqué repart sans lien : un équipement ne peut pas être deux objets ;
+- `hooks/useEquipmentAlerts.ts` croise les deux stores en présentation. Le store de la scène ne lit pas l’inventaire et la scène ne dépend pas de l’infrastructure du workspace ;
+- interface : champ « Équipement de l’inventaire » dans Propriétés (une lumière se voit proposer le parc éclairage, un objet tout l’inventaire) avec le statut, un lien vers la fiche matériel et vers l’incident en cours ; alertes sous chaque cue de la Conduite, pastille de total et rappel sur le plateau.
+
+Persistance : `equipmentId` est un champ optionnel de `stageops.scene.v1`, pour les objets (déjà lu avant) et maintenant pour les lumières ; les scènes enregistrées restent valides. Un `equipmentId` qui n’est pas du texte rend la scène illisible, elle est alors conservée et signalée comme les autres données invalides.
+
+Limites : le lien suit l’identifiant, pas le nom ; un même équipement peut être lié à plusieurs éléments ; l’alerte ne bloque rien et n’est pas exportée (voir #32).
+
 ## Rendu 3D (#34)
 
 Les corrections de review (Auto, capture PNG et portée des spots simulés) sont décrites dans [REVIEW_RENDER_3D.md](docs/REVIEW_RENDER_3D.md), avec les tests de non-régression et les scénarios de validation d’Hugo.
@@ -181,7 +196,7 @@ La validation exécute architecture, tests Node, ESLint, types de l’applicatio
 - Authentification, thème et préférences conservent leurs adaptateurs historiques. Leur extraction devra suivre le même contrat de responsabilité, avec migration de leurs données.
 - Pas de synchronisation multi-utilisateur ni arbitrage des écritures entre onglets.
 - Des tests de parcours navigateur automatisés restent à ajouter ; les tests unitaires ne les remplacent pas.
-- Scène 3D : pas encore de lien entre les objets de scène et l’inventaire (`equipmentId` existe mais n’est jamais renseigné, #33) ; une seule scène locale, non rattachée à un projet ni synchronisée ; le chunk Three.js reste lourd (~940 Ko) ; pas d’export de la conduite (#32) ; mesures à compléter sur de vrais PC (portable sans carte graphique, PC fixe).
+- Scène 3D : le lien avec l’inventaire est en place (#33) mais l’alerte ne ressort pas encore dans l’export de la conduite (#32) ; une seule scène locale, non rattachée à un projet ni synchronisée ; le chunk Three.js reste lourd (~940 Ko) ; pas d’export de la conduite (#32) ; mesures à compléter sur de vrais PC (portable sans carte graphique, PC fixe).
 
 ## Traçabilité
 

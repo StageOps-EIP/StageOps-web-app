@@ -7,7 +7,11 @@ import {
   SCENE_STORAGE_KEY,
   serializeScene,
 } from '../src/infrastructure/scene/local-scene.repository.ts'
-import { createDefaultScene, createSceneObject } from '../src/domain/scene-models.ts'
+import {
+  createDefaultScene,
+  createSceneLight,
+  createSceneObject,
+} from '../src/domain/scene-models.ts'
 
 function scene() {
   return { ...createDefaultScene(), objects: [createSceneObject('box', 'obj-1')] }
@@ -108,6 +112,20 @@ test('people keep their posture and an unknown posture is rejected', () => {
   const raw = JSON.parse(serializeScene(withPerson))
   raw.objects[0].posture = 'flying'
   assert.throws(() => deserializeScene(JSON.stringify(raw)))
+})
+
+test('equipment links of objects and lights round-trip; a malformed link is rejected', () => {
+  const linked = {
+    ...scene(),
+    objects: [{ ...createSceneObject('equipment', 'rack'), equipmentId: 'eq-001' }],
+    lights: [{ ...createSceneLight('spot', 'spot'), equipmentId: 'eq-002' }],
+  }
+  assert.deepEqual(deserializeScene(serializeScene(linked)), linked)
+  const raw = JSON.parse(serializeScene(linked))
+  raw.lights[0].equipmentId = 42
+  assert.throws(() => deserializeScene(JSON.stringify(raw)))
+  const unlinked = JSON.parse(serializeScene(scene()))
+  assert.equal('equipmentId' in unlinked.objects[0], false)
 })
 
 test('the cue sheet round-trips and broken references are rejected', () => {
