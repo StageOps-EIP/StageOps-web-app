@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Pause, Play, Plus, SkipBack, SkipForward, Trash2 } from 'lucide-react'
+import { Link } from 'react-router'
+import { Pause, Play, Plus, Printer, SkipBack, SkipForward, Trash2 } from 'lucide-react'
 import { useSceneEditor } from '@/hooks/useSceneEditor'
 import { usePlayback } from '@/hooks/usePlayback'
 import type { Cue } from '@/domain/scene-models'
@@ -138,6 +139,12 @@ export function ConduitePanel() {
       <div className="flex w-[22rem] flex-shrink-0 flex-col border-r border-theme-border">
         <div className="flex items-center justify-between border-b border-theme-border px-3 py-2">
           <h2 className="text-xs font-semibold text-content-primary">Conduite</h2>
+          <Link
+            to="/editor/conduite"
+            className="ml-auto mr-2 flex items-center gap-1 rounded px-2 py-1 text-[11px] text-content-muted hover:bg-theme-elevated hover:text-content-primary"
+          >
+            <Printer size={11} /> Imprimer / CSV
+          </Link>
           <button
             type="button"
             onClick={() => goToCue(addCueHere())}
