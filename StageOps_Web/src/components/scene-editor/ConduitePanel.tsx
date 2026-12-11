@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Pause, Play, Plus, SkipBack, SkipForward, Trash2 } from 'lucide-react'
+import { Link } from 'react-router'
+import { Pause, Play, Plus, Printer, SkipBack, SkipForward, Trash2 } from 'lucide-react'
 import { useSceneEditor } from '@/hooks/useSceneEditor'
 import { usePlayback } from '@/hooks/usePlayback'
 import type { Cue } from '@/domain/scene-models'
@@ -203,6 +204,12 @@ export function ConduitePanel() {
           <span className="ml-auto hidden text-[10px] text-content-subtle lg:inline">
             Espace : lecture/pause · en pause, toute modification est enregistrée dans le cue
           </span>
+          <Link
+            to="/editor/conduite"
+            className="ml-auto flex flex-shrink-0 items-center gap-1 rounded px-2 py-1 text-[11px] lg:ml-3 text-content-muted hover:bg-theme-elevated hover:text-content-primary"
+          >
+            <Printer size={11} /> Imprimer / CSV
+          </Link>
         </div>
 
         <div className="relative min-h-0 flex-1 overflow-y-auto px-3 py-2">
