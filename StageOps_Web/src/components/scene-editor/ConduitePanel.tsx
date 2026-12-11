@@ -139,12 +139,6 @@ export function ConduitePanel() {
       <div className="flex w-[22rem] flex-shrink-0 flex-col border-r border-theme-border">
         <div className="flex items-center justify-between border-b border-theme-border px-3 py-2">
           <h2 className="text-xs font-semibold text-content-primary">Conduite</h2>
-          <Link
-            to="/editor/conduite"
-            className="ml-auto mr-2 flex items-center gap-1 rounded px-2 py-1 text-[11px] text-content-muted hover:bg-theme-elevated hover:text-content-primary"
-          >
-            <Printer size={11} /> Imprimer / CSV
-          </Link>
           <button
             type="button"
             onClick={() => goToCue(addCueHere())}
@@ -210,6 +204,12 @@ export function ConduitePanel() {
           <span className="ml-auto hidden text-[10px] text-content-subtle lg:inline">
             Espace : lecture/pause · en pause, toute modification est enregistrée dans le cue
           </span>
+          <Link
+            to="/editor/conduite"
+            className="ml-auto flex flex-shrink-0 items-center gap-1 rounded px-2 py-1 text-[11px] lg:ml-3 text-content-muted hover:bg-theme-elevated hover:text-content-primary"
+          >
+            <Printer size={11} /> Imprimer / CSV
+          </Link>
         </div>
 
         <div className="relative min-h-0 flex-1 overflow-y-auto px-3 py-2">
