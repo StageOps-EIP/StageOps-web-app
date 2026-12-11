@@ -112,6 +112,7 @@ function sceneLight(value: unknown): SceneLight {
     width: number(item.width),
     height: number(item.height),
     visible: bool(item.visible),
+    ...(item.equipmentId === undefined ? {} : { equipmentId: text(item.equipmentId) }),
   }
 }
 function surfaces(value: unknown): SurfaceMaterials {

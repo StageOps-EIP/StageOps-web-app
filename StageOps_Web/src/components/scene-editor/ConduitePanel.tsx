@@ -4,6 +4,9 @@ import { useSceneEditor } from '@/hooks/useSceneEditor'
 import { usePlayback } from '@/hooks/usePlayback'
 import type { Cue } from '@/domain/scene-models'
 import { currentCue, formatShowTime, parseShowTime, sortCues } from '@/domain/timeline'
+import type { ConduiteAlert } from '@/domain/equipment-link'
+import { useEquipmentAlerts } from '@/hooks/useEquipmentAlerts'
+import { EQUIPMENT_ISSUE_LABELS } from './scene-editor.labels'
 
 /** Advances the playhead with the real elapsed time while playing. */
 function usePlaybackLoop(playing: boolean, advance: (seconds: number) => void) {
@@ -48,8 +51,21 @@ function CueTimeInput({ cue }: { cue: Cue }) {
   )
 }
 
-function CueRow({ cue, active }: { cue: Cue; active: boolean }) {
-  const { updateCue, deleteCue, goToCue, beginGesture, endGesture } = useSceneEditor()
+function alertText(alert: ConduiteAlert) {
+  const equipment = alert.equipmentName ?? 'équipement supprimé'
+  return `${alert.targetName} (${equipment}) : ${EQUIPMENT_ISSUE_LABELS[alert.issue].toLowerCase()}`
+}
+
+function CueRow({
+  cue,
+  active,
+  alerts,
+}: {
+  cue: Cue
+  active: boolean
+  alerts: ConduiteAlert[]
+}) {
+  const { updateCue, deleteCue, goToCue, select, beginGesture, endGesture } = useSceneEditor()
   const gesture = { onFocus: beginGesture, onBlur: endGesture }
   return (
     <li
@@ -96,6 +112,27 @@ function CueRow({ cue, active }: { cue: Cue; active: boolean }) {
       >
         <Trash2 size={11} />
       </button>
+      {alerts.length > 0 && (
+        <ul
+          aria-label={`Alertes du cue ${cue.number}`}
+          className="col-span-4 mb-1 space-y-0.5 pl-1 text-[11px] font-medium text-[var(--status-danger,#dc2626)]"
+        >
+          {alerts.map((alert) => (
+            <li key={`${alert.target.kind}:${alert.target.id}`}>
+              <button
+                type="button"
+                onClick={() => {
+                  goToCue(cue.id)
+                  select(alert.target)
+                }}
+                className="text-left underline decoration-dotted underline-offset-2"
+              >
+                {alertText(alert)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </li>
   )
 }
@@ -106,6 +143,7 @@ export function ConduitePanel() {
   const { time, playing, duration } = usePlayback()
   usePlaybackLoop(playing, advance)
 
+  const { alerts, byCue } = useEquipmentAlerts()
   const cues = useMemo(() => sortCues(scene.timeline.cues), [scene.timeline.cues])
   const active = currentCue(scene.timeline, time)
   const percent = (seconds: number) => `${(seconds / duration) * 100}%`
@@ -137,7 +175,17 @@ export function ConduitePanel() {
       {/* Cue sheet */}
       <div className="flex w-[22rem] flex-shrink-0 flex-col border-r border-theme-border">
         <div className="flex items-center justify-between border-b border-theme-border px-3 py-2">
-          <h2 className="text-xs font-semibold text-content-primary">Conduite</h2>
+          <h2 className="text-xs font-semibold text-content-primary">
+            Conduite
+            {alerts.length > 0 && (
+              <span
+                role="status"
+                className="ml-2 rounded bg-red-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--status-danger,#dc2626)]"
+              >
+                {alerts.length} alerte{alerts.length > 1 ? 's' : ''} matériel
+              </span>
+            )}
+          </h2>
           <button
             type="button"
             onClick={() => goToCue(addCueHere())}
@@ -159,7 +207,12 @@ export function ConduitePanel() {
             </li>
           )}
           {cues.map((cue) => (
-            <CueRow key={cue.id} cue={cue} active={cue.id === active?.id} />
+            <CueRow
+              key={cue.id}
+              cue={cue}
+              active={cue.id === active?.id}
+              alerts={byCue.get(cue.id) ?? []}
+            />
           ))}
         </ul>
       </div>

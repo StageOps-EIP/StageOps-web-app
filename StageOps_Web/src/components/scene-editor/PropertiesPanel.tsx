@@ -14,6 +14,8 @@ import {
   type SceneMaterial,
   type SceneObject,
 } from '@/domain/scene-models'
+import { canLinkObject } from '@/domain/equipment-link'
+import { EquipmentLink } from './EquipmentLink'
 import { PRESET_LABELS, SURFACE_LABELS } from './scene-editor.labels'
 
 /**
@@ -332,7 +334,7 @@ const POSTURE_LABELS: Record<Posture, string> = {
 }
 
 function ObjectPanel() {
-  const { selection, updateObject } = useSceneEditor()
+  const { selection, updateObject, linkEquipment } = useSceneEditor()
   const gesture = useGestureHandlers()
   const [tab, setTab] = useState<'transform' | 'material'>('transform')
 
@@ -357,6 +359,15 @@ function ObjectPanel() {
           className="w-full bg-theme-elevated border border-theme-border rounded-lg px-2 py-1 text-xs text-content-primary focus:outline-none focus:border-[var(--brand-border)]"
         />
         <p className="mt-1 text-[10px] text-content-muted">{obj.type}</p>
+        {canLinkObject(obj) && (
+          <div className="mt-3">
+            <EquipmentLink
+              kind="object"
+              equipmentId={obj.equipmentId}
+              onChange={(equipmentId) => linkEquipment({ kind: 'object', id: obj.id }, equipmentId)}
+            />
+          </div>
+        )}
         {obj.type === 'person' && (
           <div className="mt-3 flex gap-1" role="group" aria-label="Posture">
             {(Object.keys(POSTURE_LABELS) as Posture[]).map((posture) => (
@@ -512,7 +523,7 @@ function ObjectPanel() {
 
 // ─── Light panel ──────────────────────────────────────────────────────────────
 function LightPanel() {
-  const { selection, updateLight, deleteLight } = useSceneEditor()
+  const { selection, updateLight, deleteLight, linkEquipment } = useSceneEditor()
   const gesture = useGestureHandlers()
   const displayed = useDisplayedScene()
   const light =
@@ -546,6 +557,15 @@ function LightPanel() {
             {...gesture}
             className="mt-1 w-full bg-theme-elevated border border-theme-border rounded-lg px-2 py-1 text-xs text-content-primary focus:outline-none focus:border-[var(--brand-border)]"
           />
+          <div className="mt-3">
+            <EquipmentLink
+              kind="light"
+              equipmentId={light.equipmentId}
+              onChange={(equipmentId) =>
+                linkEquipment({ kind: 'light', id: light.id }, equipmentId)
+              }
+            />
+          </div>
         </div>
 
         {/* Position XYZ */}
