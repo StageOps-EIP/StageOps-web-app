@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import {
   Boxes,
   ArrowLeft,
@@ -10,6 +10,7 @@ import {
   Undo2,
   Redo2,
   Camera,
+  Map,
   ChevronDown,
   Clapperboard,
   MonitorCog,
@@ -301,6 +302,15 @@ export function EditorToolbar({ captureRef }: EditorToolbarProps) {
         </div>
 
         <div className="h-6 w-px bg-theme-border" />
+
+        <Link
+          to="/editor/plan"
+          aria-label="Plan de plateau"
+          className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium text-content-muted hover:bg-theme-elevated hover:text-content-primary"
+        >
+          <Map size={13} />
+          <span className="hidden sm:inline">Plan</span>
+        </Link>
 
         {/* Export */}
         <button
