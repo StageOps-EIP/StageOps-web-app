@@ -153,6 +153,8 @@ export function createSceneStore(repository: SceneRepository, createId: SceneIdF
       updateObject: (id: string, patch: SceneObjectPatch) =>
         dispatch({ type: 'object/updated', id, patch, at: position() }),
       deleteObject: (id: string) => dispatch({ type: 'object/deleted', id }),
+      linkEquipment: (target: TimelineTarget, equipmentId: string | null) =>
+        dispatch({ type: 'equipment/linked', target, equipmentId }),
       duplicateObject: (id: string) =>
         dispatch({ type: 'object/duplicated', id, copyId: createId('obj') }),
       addLight: (type: LightType) =>

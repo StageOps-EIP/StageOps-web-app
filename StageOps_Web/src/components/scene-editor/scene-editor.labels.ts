@@ -1,4 +1,5 @@
 import type { MaterialPreset, SurfaceKey } from '@/domain/scene-models'
+import type { EquipmentIssue } from '@/domain/equipment-link'
 
 export const SURFACE_LABELS: Record<SurfaceKey, string> = {
   floor: 'Sol',
@@ -18,3 +19,10 @@ export const PRESET_LABELS: Record<MaterialPreset, string> = {
   'bois-brut': 'Bois brut',
   moquette: 'Moquette noire',
 }
+
+export const EQUIPMENT_ISSUE_LABELS = {
+  'to-check': 'À vérifier',
+  hs: 'Hors service',
+  repair: 'En réparation',
+  missing: 'Équipement introuvable',
+} as const satisfies Record<EquipmentIssue, string>

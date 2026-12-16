@@ -54,6 +54,7 @@ export interface SceneObject {
   rotation: Vector3
   scale: Vector3
   material: SceneMaterial
+  /** Inventory item this object stands for (#33). */
   equipmentId?: string
   /** Only for people. */
   posture?: Posture
@@ -78,6 +79,8 @@ export interface SceneLight {
   width: number
   height: number
   visible: boolean
+  /** Inventory item this light stands for (#33). */
+  equipmentId?: string
 }
 
 export type SurfaceMaterials = Record<SurfaceKey, SceneMaterial>

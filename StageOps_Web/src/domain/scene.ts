@@ -71,6 +71,8 @@ export type SceneAction =
   | { type: 'mode/changed'; mode: EditorMode }
   | { type: 'object/updated'; id: string; patch: SceneObjectPatch; at?: TimelinePosition }
   | { type: 'object/deleted'; id: string }
+  /** Sets or clears (`null`) the inventory link: a patch cannot clear a field. */
+  | { type: 'equipment/linked'; target: TimelineTarget; equipmentId: string | null }
   | { type: 'object/duplicated'; id: string; copyId: string }
   | { type: 'light/added'; light: SceneLight }
   | { type: 'light/updated'; id: string; patch: SceneLightPatch; at?: TimelinePosition }
@@ -290,6 +292,8 @@ export function sceneReducer(state: SceneEditorState, action: SceneAction): Scen
         name: `${original.name} (copie)`,
         position: [x + 1, y, z + 1],
       }
+      // One inventory item cannot be two objects: the copy starts unlinked.
+      delete copy.equipmentId
       return edit(
         state,
         { ...content, objects: [...scene.objects, copy] },
@@ -310,6 +314,23 @@ export function sceneReducer(state: SceneEditorState, action: SceneAction): Scen
         })
       const result = editAt(content, scene.lights, 'light', action.id, action.patch, action.at)
       return edit(state, { ...content, lights: result.items, timeline: result.timeline })
+    }
+    case 'equipment/linked': {
+      const { target, equipmentId } = action
+      const items = target.kind === 'object' ? scene.objects : scene.lights
+      const current = items.find((item) => item.id === target.id)
+      if (!current || (current.equipmentId ?? null) === equipmentId) return state
+      const updated = { ...current }
+      if (equipmentId === null) delete updated.equipmentId
+      else updated.equipmentId = equipmentId
+      const replace = <T extends { id: string }>(list: T[]) =>
+        list.map((item) => (item.id === target.id ? (updated as unknown as T) : item))
+      return edit(
+        state,
+        target.kind === 'object'
+          ? { ...content, objects: replace(scene.objects) }
+          : { ...content, lights: replace(scene.lights) },
+      )
     }
     case 'light/deleted':
       if (!scene.lights.some((item) => item.id === action.id)) return state

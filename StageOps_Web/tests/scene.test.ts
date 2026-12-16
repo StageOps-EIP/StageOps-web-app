@@ -120,6 +120,45 @@ test('duplication copies deeply, offsets the copy and selects it', () => {
   assert.deepEqual(state.selection, { kind: 'object', id: 'copy' })
 })
 
+const link = (id: string, equipmentId: string | null, kind: 'object' | 'light' = 'object') =>
+  ({ type: 'equipment/linked', target: { kind, id }, equipmentId }) satisfies SceneAction
+
+test('an element can be linked to the inventory, relinked and unlinked, one undo step each', () => {
+  let state = run(initial(), addBox(), link('box', 'eq-001'))
+  assert.equal(state.scene.objects[0].equipmentId, 'eq-001')
+  state = run(state, link('box', 'eq-002'))
+  assert.equal(state.scene.objects[0].equipmentId, 'eq-002')
+  state = run(state, link('box', null))
+  assert.equal('equipmentId' in state.scene.objects[0], false)
+  state = run(state, { type: 'history/undone' })
+  assert.equal(state.scene.objects[0].equipmentId, 'eq-002')
+})
+
+test('lights are linked the same way; a no-op or unknown element creates no history step', () => {
+  const lightId = createDefaultScene().lights[0].id
+  const linked = run(initial(), link(lightId, 'eq-001', 'light'))
+  assert.equal(linked.scene.lights[0].equipmentId, 'eq-001')
+  const steps = linked.history.past.length
+  assert.equal(run(linked, link(lightId, 'eq-001', 'light')).history.past.length, steps)
+  assert.equal(run(linked, link('missing', 'eq-001', 'light')), linked)
+  assert.equal(run(initial(), link(lightId, null, 'light')).history.past.length, 0)
+})
+
+test('a duplicated object starts unlinked from the inventory', () => {
+  const linked = run(initial(), addBox(), link('box', 'eq-001'))
+  const copied = run(linked, { type: 'object/duplicated', id: 'box', copyId: 'copy' })
+  assert.equal(copied.scene.objects[0].equipmentId, 'eq-001')
+  assert.equal('equipmentId' in copied.scene.objects[1], false)
+})
+
+test('deleting a linked element leaves no dangling cue keyframe nor link', () => {
+  const state = run(initial(), addBox(), link('box', 'eq-001'), {
+    type: 'object/deleted',
+    id: 'box',
+  })
+  assert.deepEqual(state.scene.objects, [])
+})
+
 test('applying a material to every surface is a single undo step', () => {
   const steel = applyPreset('acier')
   const state = run(initial(), { type: 'surfaces/material-applied', material: steel })
