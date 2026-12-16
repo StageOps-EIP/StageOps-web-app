@@ -114,6 +114,8 @@ Persistance : `equipmentId` est un champ optionnel de `stageops.scene.v1`, pour 
 
 Limites : le lien suit l’identifiant, pas le nom ; un même équipement peut être lié à plusieurs éléments ; l’alerte ne bloque rien et n’est pas exportée (voir #32).
 
+- Plan de plateau (`/editor/plan`) : `domain/stage-plot.ts` situe chaque élément depuis l’axe et le nez de scène, cue par cue ; la page le dessine en SVG, sans Three.js. Cas d’usage : [cas-regie-3d.md](docs/ux/cas-regie-3d.md).
+
 ## Rendu 3D (#34)
 
 Les corrections de review (Auto, capture PNG et portée des spots simulés) sont décrites dans [REVIEW_RENDER_3D.md](docs/REVIEW_RENDER_3D.md), avec les tests de non-régression et les scénarios de validation d’Hugo.
@@ -197,7 +199,7 @@ La validation exécute architecture, tests Node, ESLint, types de l’applicatio
 - Authentification, thème et préférences conservent leurs adaptateurs historiques. Leur extraction devra suivre le même contrat de responsabilité, avec migration de leurs données.
 - Pas de synchronisation multi-utilisateur ni arbitrage des écritures entre onglets.
 - Des tests de parcours navigateur automatisés restent à ajouter ; les tests unitaires ne les remplacent pas.
-- Scène 3D : le lien avec l’inventaire est en place (#33) mais l’alerte ne ressort pas encore dans l’export de la conduite (#32) ; une seule scène locale, non rattachée à un projet ni synchronisée ; le chunk Three.js reste lourd (~940 Ko) ; pas d’export de la conduite (#32) ; mesures à compléter sur de vrais PC (portable sans carte graphique, PC fixe).
+- Scène 3D : le lien avec l’inventaire est en place (#33) mais l’alerte ne ressort pas encore dans l’export de la conduite (#32) ; une seule scène locale, non rattachée à un projet ni synchronisée ; le chunk Three.js reste lourd (~940 Ko) ; mesures à compléter sur de vrais PC (portable sans carte graphique, PC fixe).
 
 ## Traçabilité
 
