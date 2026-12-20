@@ -159,7 +159,7 @@ export function EquipmentDetailModal({
               </h3>
               <Link
                 to={`/incidents?new=1&equipment=${encodeURIComponent(equipment.id)}`}
-                className="text-sm font-semibold text-[var(--brand-violet-hover)] hover:underline"
+                className="inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-[var(--brand-violet-hover)] hover:underline"
               >
                 {relatedIncidents.length ? 'Signaler un autre incident' : 'Signaler un incident'}
               </Link>
