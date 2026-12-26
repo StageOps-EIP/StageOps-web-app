@@ -17,7 +17,7 @@ export function DesktopLayout() {
           id="main-content"
           aria-label="Contenu principal"
           tabIndex={-1}
-          className="app-surface min-h-0 flex-1 overflow-y-auto pb-20 lg:pb-0"
+          className="app-surface min-h-0 flex-1 overflow-y-auto pb-4 lg:pb-0"
         >
           {persistenceIssue && (
             <p
@@ -34,8 +34,8 @@ export function DesktopLayout() {
           )}
           <Outlet />
         </main>
+        <MobileNav />
       </div>
-      <MobileNav />
       <Toaster
         theme="light"
         position="bottom-right"

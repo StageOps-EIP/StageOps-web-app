@@ -139,7 +139,7 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Raccourcis mobiles"
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-theme-border bg-theme-base pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="z-40 grid shrink-0 grid-cols-4 border-t border-theme-border bg-theme-base pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       {mobileNavigation.map((item) => {
         const isActive = isCurrentPath(location.pathname, item.href)
